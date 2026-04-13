@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Industries</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #F5C400;
+    --yellow-light: #FFE066;
+    --yellow-pale: #FFFBE6;
+    --black: #0A0A0A;
+    --dark: #1A1A1A;
+    --gray: #6B6B6B;
+    --light-gray: #F0F0F0;
+    --white: #FFFFFF;
+    --shadow: 0 8px 32px rgba(245,196,0,0.15);
+    --shadow-dark: 0 4px 20px rgba(0,0,0,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 60px;
+    height: 72px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 2px solid var(--yellow);
+    transition: box-shadow 0.3s;
+  }
+  nav.scrolled { box-shadow: var(--shadow-dark); }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+  .logo-mark {
+    width: 40px; height: 40px;
+    background: var(--yellow);
+    clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    display: grid; place-items: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--black);
+    flex-shrink: 0;
+  }
+  .logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--black);
+    line-height: 1.1;
+  }
+  .logo-text span { color: var(--yellow); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--dark);
+    position: relative;
+    transition: color 0.2s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: var(--yellow);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--black); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    background: var(--yellow);
+    color: var(--black) !important;
+    padding: 8px 22px;
+    border-radius: 2px;
+    font-weight: 600 !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--yellow-light) !important; transform: translateY(-1px); }
+  .nav-cta::after { display: none !important; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 72px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px 80px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--yellow-pale);
+    border: 1px solid var(--yellow);
+    padding: 6px 16px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--black);
+    margin-bottom: 32px;
+    width: fit-content;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--yellow);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100%{transform:scale(1);opacity:1}
+    50%{transform:scale(1.4);opacity:0.6}
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 7vw, 100px);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    color: var(--black);
+    animation: fadeUp 0.8s 0.1s ease both;
+    margin-bottom: 8px;
+  }
+  .hero-title .accent { color: var(--yellow); }
+  .hero-title .italic {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.8em;
+    color: var(--gray);
+  }
+
+  .hero-desc {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--gray);
+    max-width: 420px;
+    margin: 28px 0 44px;
+    font-weight: 300;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: var(--black);
+    padding: 14px 32px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    clip-path: polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  }
+  .btn-primary:hover {
+    background: var(--yellow-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(245,196,0,0.4);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--dark);
+    padding: 14px 32px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: 2px solid var(--dark);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .btn-outline:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+    transform: translateY(-2px);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid var(--light-gray);
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    letter-spacing: 1px;
+    color: var(--black);
+    line-height: 1;
+  }
+  .stat-num span { color: var(--yellow); }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-top: 4px;
+  }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+    background: var(--black);
+  }
+  .hero-right::before {
+    content: 'DYNAMIC';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 220px;
+    color: rgba(245,196,0,0.07);
+    letter-spacing: 10px;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%) rotate(-15deg);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+    padding: 3px;
+    z-index: 1;
+  }
+  .hero-grid-item {
+    background: var(--dark);
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .hero-grid-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(30%) brightness(0.85);
+    transition: filter 0.4s, transform 0.4s;
+  }
+  .hero-grid-item:hover img {
+    filter: grayscale(0%) brightness(1);
+    transform: scale(1.04);
+  }
+  .hero-grid-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(245,196,0,0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-grid-item .play-badge {
+    position: absolute;
+    bottom: 12px; right: 12px;
+    background: var(--yellow);
+    color: var(--black);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 2;
+  }
+  .hero-grid-item.has-video .play-badge { display: flex; }
+
+  /* Placeholder images */
+  .img-placeholder {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    color: rgba(245,196,0,0.3);
+  }
+  .img-placeholder svg { width: 48px; height: 48px; }
+  .img-placeholder span {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.2);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-bar {
+    background: var(--yellow);
+    padding: 14px 0;
+    overflow: hidden;
+    display: flex;
+    border-top: 2px solid var(--black);
+    border-bottom: 2px solid var(--black);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--black);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .marquee-item::after {
+    content: '◆';
+    font-size: 10px;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ── SECTION SHARED ── */
+  section { padding: 100px 80px; }
+  .section-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-tag::before {
+    content: '';
+    width: 32px; height: 2px;
+    background: var(--yellow);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 5vw, 64px);
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--black);
+    margin-bottom: 20px;
+  }
+  .section-subtitle {
+    font-size: 16px;
+    color: var(--gray);
+    max-width: 500px;
+    line-height: 1.6;
+  }
+
+  /* ── GALLERY SECTION ── */
+  #gallery { background: var(--white); }
+  .gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 56px;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .filter-tab {
+    padding: 8px 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: 2px solid var(--light-gray);
+    background: transparent;
+    color: var(--gray);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .filter-tab.active, .filter-tab:hover {
+    border-color: var(--yellow);
+    background: var(--yellow);
+    color: var(--black);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 260px;
+    gap: 12px;
+  }
+  .gallery-item {
+    position: relative;
+    overflow: hidden;
+    background: var(--dark);
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .gallery-item.wide { grid-column: span 2; }
+  .gallery-item.tall { grid-row: span 2; }
+
+  .gallery-item img, .gallery-item video {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s, filter 0.5s;
+    filter: brightness(0.9);
+  }
+  .gallery-item:hover img, .gallery-item:hover video {
+    transform: scale(1.06);
+    filter: brightness(1);
+  }
+  .gallery-item .overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    align-items: flex-end;
+    padding: 20px;
+  }
+  .gallery-item:hover .overlay { opacity: 1; }
+  .gallery-item .overlay-content {
+    color: var(--white);
+  }
+  .overlay-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .overlay-type {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--yellow);
+  }
+  .video-badge {
+    position: absolute;
+    top: 12px; left: 12px;
+    background: var(--yellow);
+    color: var(--black);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    z-index: 2;
+  }
+  .empty-slot {
+    background: var(--light-gray);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--gray);
+    border: 2px dashed #ddd;
+    border-radius: 2px;
+  }
+  .empty-slot svg { width: 40px; height: 40px; opacity: 0.4; }
+  .empty-slot span {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+
+  /* ── ABOUT SECTION ── */
+  #about {
+    background: var(--black);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  #about .section-title { color: var(--white); }
+  #about .section-subtitle { color: rgba(255,255,255,0.5); }
+
+  .about-features {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 48px;
+  }
+  .feature-item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 2px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .feature-item:hover {
+    border-color: var(--yellow);
+    background: rgba(245,196,0,0.04);
+  }
+  .feature-icon {
+    width: 44px; height: 44px;
+    background: var(--yellow);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    font-size: 20px;
+    border-radius: 2px;
+  }
+  .feature-text h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .feature-text p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.6;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+  .about-img-wrap {
+    position: relative;
+    aspect-ratio: 3/4;
+    background: var(--dark);
+    overflow: hidden;
+  }
+  .about-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0.7;
+  }
+  .about-img-wrap .img-placeholder {
+    position: absolute;
+    inset: 0;
+  }
+  .about-badge {
+    position: absolute;
+    bottom: -24px; right: -24px;
+    background: var(--yellow);
+    padding: 28px;
+    color: var(--black);
+    z-index: 2;
+  }
+  .about-badge .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .about-badge .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .about-accent {
+    position: absolute;
+    top: -16px; left: -16px;
+    width: 80px; height: 80px;
+    border: 3px solid var(--yellow);
+    z-index: 2;
+  }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--yellow-pale); }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .form-field label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+  .form-field input, .form-field textarea, .form-field select {
+    background: var(--white);
+    border: 2px solid transparent;
+    border-bottom-color: #ddd;
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+    border-radius: 2px;
+  }
+  .form-field input:focus, .form-field textarea:focus, .form-field select:focus {
+    border-color: var(--yellow);
+  }
+  .form-field textarea { resize: vertical; min-height: 120px; }
+
+  .contact-info {
+    padding-top: 20px;
+  }
+  .contact-detail {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 32px;
+  }
+  .contact-detail .icon {
+    width: 48px; height: 48px;
+    background: var(--yellow);
+    display: grid; place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .contact-detail .text h5 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .contact-detail .text p {
+    font-size: 14px;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  /* ── ADMIN PORTAL ── */
+  #admin-portal {
+    background: var(--dark);
+    position: relative;
+    overflow: hidden;
+  }
+  #admin-portal::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at top right, rgba(245,196,0,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .admin-login-wrapper {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  #admin-portal .section-title { color: var(--white); text-align: center; }
+  #admin-portal .section-tag { justify-content: center; }
+  #admin-portal .section-tag::before { display: none; }
+  #admin-portal .section-subtitle { color: rgba(255,255,255,0.4); text-align: center; margin: 0 auto 40px; max-width: 400px; }
+
+  .login-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(245,196,0,0.2);
+    padding: 48px;
+    border-radius: 4px;
+    backdrop-filter: blur(10px);
+  }
+  .login-card .form-field label { color: rgba(255,255,255,0.4); }
+  .login-card .form-field input {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white);
+  }
+  .login-card .form-field input:focus { border-color: var(--yellow); }
+  .login-card .form-field input::placeholder { color: rgba(255,255,255,0.2); }
+
+  .admin-panel { display: none; }
+  .admin-panel.active { display: block; }
+  .login-section { display: block; }
+  .login-section.hidden { display: none; }
+
+  .upload-area {
+    background: rgba(255,255,255,0.03);
+    border: 2px dashed rgba(245,196,0,0.3);
+    border-radius: 4px;
+    padding: 48px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative;
+  }
+  .upload-area:hover {
+    border-color: var(--yellow);
+    background: rgba(245,196,0,0.04);
+  }
+  .upload-area input[type=file] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .upload-icon {
+    width: 64px; height: 64px;
+    background: rgba(245,196,0,0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+  }
+  .upload-area h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .upload-area p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.6;
+  }
+  .upload-area .formats {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .format-badge {
+    background: rgba(245,196,0,0.15);
+    color: var(--yellow);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .upload-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .upload-meta .form-field label { color: rgba(255,255,255,0.4); }
+  .upload-meta .form-field input,
+  .upload-meta .form-field select {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white);
+  }
+  .upload-meta .form-field input:focus,
+  .upload-meta .form-field select:focus { border-color: var(--yellow); }
+  .upload-meta .form-field select option { background: var(--dark); }
+
+  .uploaded-files-list {
+    margin-top: 28px;
+  }
+  .uploaded-files-list h5 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 2px;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .file-item:hover { border-color: rgba(245,196,0,0.3); }
+  .file-thumb {
+    width: 48px; height: 48px;
+    object-fit: cover;
+    background: var(--dark);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .file-info { flex: 1; min-width: 0; }
+  .file-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+  .file-meta {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 1px;
+  }
+  .file-remove {
+    background: rgba(255,60,60,0.1);
+    border: 1px solid rgba(255,60,60,0.2);
+    color: #ff6060;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid; place-items: center;
+    font-size: 14px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .file-remove:hover { background: rgba(255,60,60,0.25); }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    height: 4px;
+    margin-top: 8px;
+    display: none;
+  }
+  .progress-bar-wrap.active { display: block; }
+  .progress-bar {
+    height: 100%;
+    background: var(--yellow);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .admin-welcome {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+  .admin-welcome span { color: var(--yellow); }
+
+  .btn-logout {
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.6);
+    padding: 8px 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .btn-logout:hover {
+    background: rgba(255,60,60,0.1);
+    border-color: rgba(255,60,60,0.3);
+    color: #ff6060;
+  }
+
+  .error-msg {
+    color: #ff6060;
+    font-size: 12px;
+    margin-top: 8px;
+    font-weight: 500;
+    display: none;
+  }
+  .error-msg.active { display: block; }
+
+  .success-toast {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    background: var(--yellow);
+    color: var(--black);
+    padding: 16px 24px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: transform 0.4s, opacity 0.4s;
+    z-index: 9999;
+  }
+  .success-toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    padding: 60px 80px 30px;
+    border-top: 3px solid var(--yellow);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 48px;
+  }
+  .footer-brand {}
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .footer-tagline {
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.7;
+    max-width: 260px;
+  }
+  .footer-col h6 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--yellow);
+    margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 12px; }
+  .footer-col ul li a {
+    text-decoration: none;
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    transition: color 0.2s;
+  }
+  .footer-col ul li a:hover { color: var(--yellow); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-copy {
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 0.5px;
+  }
+  .footer-copy span { color: var(--yellow); }
+
+  /* ── LIGHTBOX ── */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lightbox.active { display: flex; }
+  .lightbox-inner {
+    max-width: 90vw;
+    max-height: 90vh;
+    position: relative;
+  }
+  .lightbox-inner img, .lightbox-inner video {
+    max-width: 100%;
+    max-height: 85vh;
+    border: 3px solid var(--yellow);
+    display: block;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: -16px; right: -16px;
+    background: var(--yellow);
+    color: var(--black);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 700;
+    display: grid; place-items: center;
+    z-index: 2;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:1100px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { min-height: 400px; }
+    #about { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: repeat(2,1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    nav { padding: 0 30px; }
+  }
+  @media(max-width:768px) {
+    section { padding: 60px 30px; }
+    .hero-left { padding: 60px 30px; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: 1fr; }
+    .gallery-item.wide, .gallery-item.tall { grid-column: auto; grid-row: auto; }
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+    footer { padding: 40px 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="logo-mark">DI</div>
+    <div class="logo-text">Dynamic<br><span>Industries</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#admin-portal" class="nav-cta">Owner Login</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-tag">Established Excellence</div>
+    <h1 class="hero-title">
+      Dynamic<br>
+      <span class="accent">Industries</span><br>
+      <span class="italic">at work</span>
+    </h1>
+    <p class="hero-desc">Delivering industrial excellence with precision, innovation, and an unwavering commitment to quality since our founding. We build what lasts.</p>
+    <div class="hero-actions">
+      <a href="#gallery" class="btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg>
+        Our Work
+      </a>
+      <a href="#contact" class="btn-outline">
+        Get In Touch
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">15<span>+</span></div>
+        <div class="stat-label">Years Active</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">200<span>+</span></div>
+        <div class="stat-label">Projects Done</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">98<span>%</span></div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-grid" id="heroGrid">
+      <div class="hero-grid-item"><div class="img-placeholder"><svg fill="none" stroke="rgba(245,196,0,0.3)" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Photo</span></div></div>
+      <div class="hero-grid-item has-video"><div class="img-placeholder"><svg fill="none" stroke="rgba(245,196,0,0.3)" stroke-width="1.5" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>Video</span></div><div class="play-badge">▶</div></div>
+      <div class="hero-grid-item"><div class="img-placeholder"><svg fill="none" stroke="rgba(245,196,0,0.3)" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Photo</span></div></div>
+      <div class="hero-grid-item"><div class="img-placeholder"><svg fill="none" stroke="rgba(245,196,0,0.3)" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Photo</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <span class="marquee-item">Industrial Solutions</span>
+    <span class="marquee-item">Precision Manufacturing</span>
+    <span class="marquee-item">Dynamic Industries</span>
+    <span class="marquee-item">Quality Assured</span>
+    <span class="marquee-item">Expert Engineering</span>
+    <span class="marquee-item">Built to Last</span>
+    <span class="marquee-item">Innovation First</span>
+    <span class="marquee-item">Industrial Solutions</span>
+    <span class="marquee-item">Precision Manufacturing</span>
+    <span class="marquee-item">Dynamic Industries</span>
+    <span class="marquee-item">Quality Assured</span>
+    <span class="marquee-item">Expert Engineering</span>
+    <span class="marquee-item">Built to Last</span>
+    <span class="marquee-item">Innovation First</span>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header">
+    <div>
+      <div class="section-tag">Our Portfolio</div>
+      <h2 class="section-title">Work & Projects</h2>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all">All</button>
+      <button class="filter-tab" data-filter="photo">Photos</button>
+      <button class="filter-tab" data-filter="video">Videos</button>
+    </div>
+  </div>
+  <div class="gallery-grid" id="galleryGrid">
+    <!-- Populated by JS media manager -->
+    <div class="gallery-item wide empty-slot" data-type="photo">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span>Photo Slot</span>
+    </div>
+    <div class="gallery-item tall empty-slot" data-type="video">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span>Video Slot</span>
+    </div>
+    <div class="gallery-item empty-slot" data-type="photo">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span>Photo Slot</span>
+    </div>
+    <div class="gallery-item empty-slot" data-type="photo">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span>Photo Slot</span>
+    </div>
+    <div class="gallery-item wide empty-slot" data-type="photo">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      <span>Photo Slot</span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div>
+    <div class="section-tag">Who We Are</div>
+    <h2 class="section-title">Building With Purpose</h2>
+    <p class="section-subtitle">Dynamic Industries has been a cornerstone of industrial excellence, combining decades of expertise with modern innovation to deliver unmatched results.</p>
+    <div class="about-features">
+      <div class="feature-item">
+        <div class="feature-icon">⚙️</div>
+        <div class="feature-text">
+          <h4>Precision Engineering</h4>
+          <p>Every project executed to exact specifications with zero compromise on quality standards.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🏭</div>
+        <div class="feature-text">
+          <h4>Industrial Scale</h4>
+          <p>Fully equipped facilities to handle projects of any size, from small custom work to large-scale operations.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🏆</div>
+        <div class="feature-text">
+          <h4>Proven Track Record</h4>
+          <p>200+ completed projects and a client satisfaction rate that speaks for itself.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="about-visual">
+    <div class="about-accent"></div>
+    <div class="about-img-wrap">
+      <div class="img-placeholder" style="position:absolute;inset:0;">
+        <svg width="60" height="60" fill="none" stroke="rgba(245,196,0,0.3)" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        <span>Company Image</span>
+      </div>
+    </div>
+    <div class="about-badge">
+      <div class="num">15</div>
+      <div class="label">Years of<br>Excellence</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="gallery-header" style="margin-bottom:48px;">
+    <div>
+      <div class="section-tag">Reach Out</div>
+      <h2 class="section-title">Get In Touch</h2>
+      <p class="section-subtitle">Have a project in mind? Let's talk about how Dynamic Industries can bring it to life.</p>
+    </div>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-field"><label>First Name</label><input type="text" placeholder="Rahul"></div>
+        <div class="form-field"><label>Last Name</label><input type="text" placeholder="Mehta"></div>
+      </div>
+      <div class="form-field"><label>Email Address</label><input type="email" placeholder="rahul@example.com"></div>
+      <div class="form-field"><label>Phone Number</label><input type="tel" placeholder="+91 98765 43210"></div>
+      <div class="form-field"><label>Subject</label><input type="text" placeholder="Project Enquiry"></div>
+      <div class="form-field"><label>Message</label><textarea placeholder="Tell us about your project requirements..."></textarea></div>
+      <button class="btn-primary" onclick="showToast('Message sent! We will contact you soon.')">
+        Send Message
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="contact-info">
+      <div class="contact-detail">
+        <div class="icon">📍</div>
+        <div class="text"><h5>Location</h5><p>Industrial Area, Phase 2<br>Ahmedabad, Gujarat 382425</p></div>
+      </div>
+      <div class="contact-detail">
+        <div class="icon">📞</div>
+        <div class="text"><h5>Phone</h5><p>+91 79 2345 6789<br>+91 98765 43210</p></div>
+      </div>
+      <div class="contact-detail">
+        <div class="icon">✉️</div>
+        <div class="text"><h5>Email</h5><p>info@dynamicindustries.in<br>sales@dynamicindustries.in</p></div>
+      </div>
+      <div class="contact-detail">
+        <div class="icon">🕐</div>
+        <div class="text"><h5>Working Hours</h5><p>Monday – Saturday<br>9:00 AM – 6:00 PM IST</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN PORTAL -->
+<section id="admin-portal">
+  <div class="admin-login-wrapper">
+    <div class="section-tag" style="justify-content:center;">Owner Access</div>
+    <h2 class="section-title">Media Portal</h2>
+    <p class="section-subtitle">Secure upload portal for Dynamic Industries management. Authorized personnel only.</p>
+
+    <!-- LOGIN -->
+    <div class="login-section" id="loginSection">
+      <div class="login-card">
+        <div class="form-field" style="margin-bottom:20px;">
+          <label>Username</label>
+          <input type="text" id="adminUser" placeholder="Enter username">
+        </div>
+        <div class="form-field" style="margin-bottom:8px;">
+          <label>Password</label>
+          <input type="password" id="adminPass" placeholder="Enter password">
+        </div>
+        <p class="error-msg" id="loginError">❌ Invalid credentials. Please try again.</p>
+        <p style="font-size:11px;color:rgba(255,255,255,0.25);margin:12px 0 24px;letter-spacing:0.5px;">Demo credentials: admin / dynamic2024</p>
+        <button class="btn-primary" onclick="handleLogin()" style="width:100%;justify-content:center;">
+          Access Portal
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="admin-panel" id="adminPanel">
+      <div class="admin-header">
+        <div class="admin-welcome">Welcome, <span>Owner</span> 👋</div>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+
+      <!-- Upload Zone -->
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="fileInput" accept="image/*,video/*" multiple onchange="handleFiles(this.files)">
+        <div class="upload-icon">📁</div>
+        <h4>Drop Files Here</h4>
+        <p>Drag & drop photos and videos to publish them on your site.<br>Click anywhere in this area to browse files.</p>
+        <div class="formats">
+          <span class="format-badge">JPG</span>
+          <span class="format-badge">PNG</span>
+          <span class="format-badge">WEBP</span>
+          <span class="format-badge">MP4</span>
+          <span class="format-badge">MOV</span>
+          <span class="format-badge">WEBM</span>
+        </div>
+      </div>
+
+      <!-- Upload Meta -->
+      <div class="upload-meta">
+        <div class="form-field">
+          <label>Caption / Title</label>
+          <input type="text" id="uploadCaption" placeholder="E.g. Factory Floor 2024">
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select id="uploadCategory">
+            <option value="project">Project</option>
+            <option value="facility">Facility</option>
+            <option value="team">Team</option>
+            <option value="product">Product</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <button class="btn-primary" onclick="publishMedia()" style="margin-top:20px;justify-content:center;width:100%;">
+        Publish to Gallery
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </button>
+
+      <!-- File List -->
+      <div class="uploaded-files-list" id="filesList">
+        <h5>Staged Files (0)</h5>
+        <p style="font-size:13px;color:rgba(255,255,255,0.25);letter-spacing:0.5px;">No files selected yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="logo-mark">DI</div>
+        <div class="logo-text" style="color:white;">Dynamic<br><span>Industries</span></div>
+      </div>
+      <p class="footer-tagline">Built on precision, driven by innovation. Dynamic Industries delivers industrial excellence across every project.</p>
+    </div>
+    <div class="footer-col">
+      <h6>Company</h6>
+      <ul>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#gallery">Our Work</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#admin-portal">Owner Portal</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h6>Services</h6>
+      <ul>
+        <li><a href="#">Manufacturing</a></li>
+        <li><a href="#">Engineering</a></li>
+        <li><a href="#">Consulting</a></li>
+        <li><a href="#">Maintenance</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h6>Connect</h6>
+      <ul>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">Facebook</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">WhatsApp</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 <span>Dynamic Industries</span>. All rights reserved.</p>
+    <p class="footer-copy">Designed with <span>◆</span> in Gujarat, India</p>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <div class="lightbox-inner" id="lightboxInner">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="success-toast" id="toast"></div>
+
+<script>
+  // ── NAVBAR SCROLL ──
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // ── FILTER TABS ──
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const filter = this.dataset.filter;
+      document.querySelectorAll('.gallery-item').forEach(item => {
+        if (filter === 'all' || item.dataset.type === filter) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // ── MEDIA STORE ──
+  let mediaStore = JSON.parse(localStorage.getItem('di_media') || '[]');
+  let stagedFiles = [];
+
+  function renderGallery() {
+    const grid = document.getElementById('galleryGrid');
+    if (mediaStore.length === 0) return; // keep placeholder slots
+
+    // Only inject real media, replacing placeholders
+    grid.innerHTML = '';
+    const patterns = ['wide', '', 'tall', '', '', 'wide', '', ''];
+    mediaStore.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = `gallery-item ${patterns[i % patterns.length] || ''}`;
+      div.dataset.type = item.type;
+      if (item.type === 'video') {
+        div.innerHTML = `
+          <span class="video-badge">▶ Video</span>
+          <video src="${item.src}" muted loop></video>
+          <div class="overlay"><div class="overlay-content"><div class="overlay-title">${item.caption || 'Project Video'}</div><div class="overlay-type">${item.category}</div></div></div>`;
+        div.addEventListener('click', () => openLightbox(item));
+        div.querySelector('video').addEventListener('mouseenter', e => e.target.play());
+        div.querySelector('video').addEventListener('mouseleave', e => { e.target.pause(); e.target.currentTime=0; });
+      } else {
+        div.innerHTML = `
+          <img src="${item.src}" alt="${item.caption || 'Project Photo'}">
+          <div class="overlay"><div class="overlay-content"><div class="overlay-title">${item.caption || 'Project Photo'}</div><div class="overlay-type">${item.category}</div></div></div>`;
+        div.addEventListener('click', () => openLightbox(item));
+      }
+      grid.appendChild(div);
+    });
+    // Fill remaining with empty slots
+    const extras = Math.max(0, 5 - mediaStore.length);
+    for (let i = 0; i < extras; i++) {
+      const s = document.createElement('div');
+      s.className = 'gallery-item empty-slot';
+      s.innerHTML = `<svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Slot Open</span>`;
+      grid.appendChild(s);
+    }
+  }
+  renderGallery();
+
+  // ── LIGHTBOX ──
+  function openLightbox(item) {
+    const lb = document.getElementById('lightbox');
+    const inner = document.getElementById('lightboxInner');
+    inner.innerHTML = '<button class="lightbox-close" onclick="closeLightbox()">✕</button>';
+    if (item.type === 'video') {
+      const v = document.createElement('video');
+      v.src = item.src; v.controls = true; v.autoplay = true;
+      inner.appendChild(v);
+    } else {
+      const img = document.createElement('img');
+      img.src = item.src; img.alt = item.caption || '';
+      inner.appendChild(img);
+    }
+    lb.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox(e) {
+    if (!e || e.target === document.getElementById('lightbox')) {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  }
+
+  // ── AUTH ──
+  const CREDS = { user: 'admin', pass: 'dynamic2024' };
+  let isLoggedIn = localStorage.getItem('di_admin') === 'true';
+
+  function handleLogin() {
+    const u = document.getElementById('adminUser').value.trim();
+    const p = document.getElementById('adminPass').value.trim();
+    const err = document.getElementById('loginError');
+    if (u === CREDS.user && p === CREDS.pass) {
+      localStorage.setItem('di_admin', 'true');
+      isLoggedIn = true;
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('adminPanel').classList.add('active');
+      err.classList.remove('active');
+    } else {
+      err.classList.add('active');
+      document.getElementById('adminPass').value = '';
+    }
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('di_admin');
+    isLoggedIn = false;
+    document.getElementById('loginSection').classList.remove('hidden');
+    document.getElementById('adminPanel').classList.remove('active');
+    document.getElementById('adminUser').value = '';
+    document.getElementById('adminPass').value = '';
+    stagedFiles = [];
+    updateFileList();
+  }
+
+  if (isLoggedIn) {
+    document.getElementById('loginSection').classList.add('hidden');
+    document.getElementById('adminPanel').classList.add('active');
+  }
+
+  // ── FILE HANDLING ──
+  function handleFiles(files) {
+    Array.from(files).forEach(file => {
+      const type = file.type.startsWith('video') ? 'video' : 'photo';
+      const reader = new FileReader();
+      reader.onload = e => {
+        stagedFiles.push({
+  name: file.name,
+  src: e.target.result,
+  type,
+  size: formatBytes(file.size),
+  fileObj: file   // IMPORTANT
+
+        });
+        updateFileList();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Drag and drop
+  const uploadArea = document.getElementById('uploadArea');
+  uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.style.borderColor = 'var(--yellow)'; });
+  uploadArea.addEventListener('dragleave', () => { uploadArea.style.borderColor = 'rgba(245,196,0,0.3)'; });
+  uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.style.borderColor = 'rgba(245,196,0,0.3)';
+    handleFiles(e.dataTransfer.files);
+  });
+
+  function updateFileList() {
+    const container = document.getElementById('filesList');
+    if (stagedFiles.length === 0) {
+      container.innerHTML = `<h5>Staged Files (0)</h5><p style="font-size:13px;color:rgba(255,255,255,0.25);letter-spacing:0.5px;">No files selected yet.</p>`;
+      return;
+    }
+    let html = `<h5>Staged Files (${stagedFiles.length})</h5>`;
+    stagedFiles.forEach((f, i) => {
+      html += `<div class="file-item">
+        ${f.type === 'video'
+          ? `<div class="file-thumb" style="background:var(--dark);display:grid;place-items:center;font-size:20px;">🎬</div>`
+          : `<img class="file-thumb" src="${f.src}" alt="">`
+        }
+        <div class="file-info">
+          <div class="file-name">${f.name}</div>
+          <div class="file-meta">${f.type.toUpperCase()} · ${f.size}</div>
+        </div>
+        <button class="file-remove" onclick="removeStaged(${i})">✕</button>
+      </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function removeStaged(i) {
+    stagedFiles.splice(i, 1);
+    updateFileList();
+  }
+
+  async function publishMedia() {
+  if (stagedFiles.length === 0) {
+    showToast('Select files first!');
+    return;
+  }
+
+  const formData = new FormData();
+
+  stagedFiles.forEach(file => {
+    formData.append('files', file.fileObj);
+  });
+
+  const res = await fetch('http://localhost:5000/upload', {
+    method: 'POST',
+    body: formData
+  });
+
+  const data = await res.json();
+
+  data.forEach(item => {
+    mediaStore.unshift({
+      src: item.url,
+      type: item.type,
+      caption: 'Dynamic Industries',
+      category: 'project'
+    });
+  });
+
+  renderGallery();
+  showToast('Uploaded successfully!');
+}
+  function formatBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+    return (b/1024/1024).toFixed(1) + ' MB';
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── LOGIN on Enter ──
+  document.getElementById('adminPass').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+  document.getElementById('adminUser').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('adminPass').focus();
+  });
+</script>
+</body>
+</html>
